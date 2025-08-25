@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Cabecitas de Algodón 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .print-only { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Pantalla de Login -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <img src="https://principedeasturias.edu.gt/images/logotipos/LOGO-PRINCIPES-Jul-2022-01--1---1-.png" 
+                     alt="Logo Colegio" 
+                     class="w-80 h-32 mx-auto mb-4 object-contain"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="w-80 h-32 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg mx-auto mb-4 items-center justify-center" style="display: none;">
+                    <span class="text-white font-bold text-6xl">CA</span>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">Cabecitas de Algodón 2025</h1>
+                <p class="text-gray-600">Sistema POS - Venta Benéfica</p>
+            </div>
+            
+            <form onsubmit="login(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Usuario:</label>
+                    <input type="text" id="login-usuario" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña:</label>
+                    <input type="password" id="login-password" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-semibold">
+                    Iniciar Sesión
+                </button>
+            </form>
+            
+            <div id="login-error" class="mt-4 p-3 bg-red-100 text-red-700 rounded-lg hidden">
+                Usuario o contraseña incorrectos
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header id="main-header" class="bg-white shadow-lg border-b-4 border-indigo-500 no-print hidden">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="https://principedeasturias.edu.gt/images/logotipos/LOGO-PRINCIPES-Jul-2022-01--1---1-.png" 
+                         alt="Logo Colegio" 
+                         class="w-12 h-12 object-contain"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full items-center justify-center" style="display: none;">
+                        <span class="text-white font-bold text-lg">CA</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Cabecitas de Algodón 2025</h1>
+                        <p class="text-sm text-gray-600">Sistema POS - Venta Benéfica</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600 mr-2">Bienvenido, <span id="nombre-usuario" class="font-semibold"></span></span>
+                    <button onclick="showSection('ventas', event)" class="nav-btn bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 transition-colors">Ventas</button>
+                    <button onclick="showSection('tickets', event)" class="nav-btn bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">Tickets</button>
+                    <button onclick="showSection('reportes', event)" class="nav-btn bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">Reportes</button>
+                    <button onclick="showSection('precios', event)" class="nav-btn bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">Precios</button>
+                    <button onclick="showSection('perfil', event)" class="nav-btn bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition-colors">Perfil</button>
+                    <button onclick="showSection('admin', event)" class="nav-btn bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">Admin</button>
+                    <button onclick="logout()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="max-w-7xl mx-auto px-4 py-6 hidden">
+        <!-- Sección Ventas -->
+        <div id="ventas-section" class="section">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">🛒 Registro de Ventas</h2>
+                
+                <!-- Selector de Área -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Área:</label>
+                    <div class="flex space-x-2">
+                        <button onclick="selectArea('Primaria')" class="area-btn bg-blue-100 text-blue-800 px-4 py-2 rounded-lg hover:bg-blue-200 transition-colors" data-area="Primaria">Primaria</button>
+                        <button onclick="selectArea('Secundaria')" class="area-btn bg-green-100 text-green-800 px-4 py-2 rounded-lg hover:bg-green-200 transition-colors" data-area="Secundaria">Secundaria</button>
+                        <button onclick="selectArea('Maestros')" class="area-btn bg-purple-100 text-purple-800 px-4 py-2 rounded-lg hover:bg-purple-200 transition-colors" data-area="Maestros">Maestros</button>
+                    </div>
+                </div>
+
+                <!-- Grid de Productos -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6" id="productos-grid">
+                    <!-- Los productos se cargan dinámicamente -->
+                </div>
+
+                <!-- Producto Seleccionado -->
+                <div id="producto-seleccionado" class="bg-gray-50 rounded-lg p-4 mb-6 hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold" id="producto-nombre"></h3>
+                            <p class="text-gray-600" id="producto-precio"></p>
+                        </div>
+                        <button onclick="clearSelection()" class="text-red-500 hover:text-red-700">✕</button>
+                    </div>
+                    
+                    <!-- Cantidad -->
+                    <div class="flex items-center space-x-4 mb-4">
+                        <label class="text-sm font-medium text-gray-700">Cantidad:</label>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="changeCantidad(-1)" class="bg-red-500 text-white w-8 h-8 rounded-full hover:bg-red-600">-</button>
+                            <span id="cantidad-display" class="text-xl font-semibold w-12 text-center">1</span>
+                            <button onclick="changeCantidad(1)" class="bg-green-500 text-white w-8 h-8 rounded-full hover:bg-green-600">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Notas -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notas (opcional):</label>
+                        <input type="text" id="notas-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Agregar notas...">
+                    </div>
+
+                    <!-- Total -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-lg font-semibold">Total:</span>
+                        <span id="total-display" class="text-2xl font-bold text-indigo-600">Q0</span>
+                    </div>
+
+                    <!-- Botón Registrar -->
+                    <button onclick="registrarVenta()" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-semibold">
+                        Registrar Venta (Enter)
+                    </button>
+                </div>
+
+                <!-- Últimas Ventas -->
+                <div id="ultimas-ventas" class="bg-gray-50 rounded-lg p-4 mt-6 hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">📋 Historial de Ventas</h3>
+                        <div class="space-x-2">
+                            <button onclick="toggleHistorialCompleto()" id="btn-toggle-historial" class="bg-indigo-500 text-white px-3 py-1 rounded text-sm hover:bg-indigo-600">
+                                Ver Todo
+                            </button>
+                        </div>
+                    </div>
+                    <div id="lista-ultimas-ventas" class="space-y-2 max-h-96 overflow-y-auto">
+                        <!-- Las ventas se cargan dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Tickets -->
+        <div id="tickets-section" class="section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">🎫 Asignación de Tickets</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del niño:</label>
+                                <input type="text" id="ticket-nombre" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Clase/Sección:</label>
+                                <input type="text" id="ticket-clase" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Producto:</label>
+                                <select id="ticket-producto" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                    <option value="">Seleccionar producto...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Cantidad:</label>
+                                <input type="number" id="ticket-cantidad" min="1" value="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <button onclick="imprimirConstancia()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                                Imprimir Constancia
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview de la constancia -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold mb-4">Vista previa:</h3>
+                        <div id="constancia-preview" class="bg-white p-4 rounded border-2 border-dashed border-gray-300 min-h-64">
+                            <div class="text-center">
+                                <h4 class="text-lg font-bold text-indigo-600 mb-2">Cabecitas de Algodón 2025</h4>
+                                <h5 class="text-md font-semibold mb-4">Constancia de entrega de tickets</h5>
+                                <div class="text-left space-y-2 text-sm">
+                                    <p><strong>Nombre:</strong> <span id="preview-nombre">-</span></p>
+                                    <p><strong>Clase:</strong> <span id="preview-clase">-</span></p>
+                                    <p><strong>Producto:</strong> <span id="preview-producto">-</span></p>
+                                    <p><strong>Cantidad:</strong> <span id="preview-cantidad">-</span></p>
+                                    <p><strong>Fecha:</strong> <span id="preview-fecha">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Reportes -->
+        <div id="reportes-section" class="section hidden">
+            <div class="space-y-6">
+                <!-- KPIs -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-green-600" id="kpi-recaudado">Q0</div>
+                        <div class="text-sm text-gray-600">Total Recaudado</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-red-600" id="kpi-costos">Q0</div>
+                        <div class="text-sm text-gray-600">Costos</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-indigo-600" id="kpi-ganancia">Q0</div>
+                        <div class="text-sm text-gray-600">Ganancia Neta</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                        <div class="text-3xl font-bold text-purple-600" id="kpi-pizzas">0</div>
+                        <div class="text-sm text-gray-600">Pizzas Vendidas</div>
+                    </div>
+                </div>
+
+                <!-- Tablas de Resumen -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Resumen por Producto -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Resumen por Producto</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-2">Producto</th>
+                                        <th class="text-center py-2">Cant.</th>
+                                        <th class="text-right py-2">Total</th>
+                                        <th class="text-right py-2">Ganancia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-productos">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Resumen por Área -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🏫 Resumen por Área</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="font-medium">Primaria</span>
+                                <span class="font-bold text-blue-600" id="area-primaria">Q0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="font-medium">Secundaria</span>
+                                <span class="font-bold text-green-600" id="area-secundaria">Q0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                <span class="font-medium">Maestros</span>
+                                <span class="font-bold text-purple-600" id="area-maestros">Q0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones Imprimir Reportes -->
+                <div class="text-center space-x-4">
+                    <button onclick="imprimirReporte('dia')" class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                        📅 Reporte del Día
+                    </button>
+                    <button onclick="imprimirReporte('total')" class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-700 transition-colors font-semibold">
+                        📄 Reporte Total
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Precios -->
+        <div id="precios-section" class="section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">💰 Gestión de Precios y Productos</h2>
+                
+                <!-- Botón Agregar Producto -->
+                <div class="mb-6">
+                    <button onclick="agregarProducto()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                        ➕ Agregar Nuevo Producto
+                    </button>
+                </div>
+
+                <!-- Lista de Productos -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="precios-productos">
+                    <!-- Los productos se cargan dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Mi Perfil -->
+        <div id="perfil-section" class="section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">👤 Perfil</h2>
+                
+                <!-- Información del Usuario -->
+                <div class="bg-teal-50 rounded-lg p-6 mb-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-4">
+                            <span id="perfil-inicial">U</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800" id="perfil-usuario-actual">Usuario</h3>
+                            <p class="text-gray-600">Miembro del sistema POS</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cambiar Información Personal -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">📝 Información Personal</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre:</label>
+                            <input type="text" id="perfil-nombre" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="Tu nombre">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Apellido:</label>
+                            <input type="text" id="perfil-apellido" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="Tu apellido">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email (opcional):</label>
+                        <input type="email" id="perfil-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="tu@email.com">
+                    </div>
+                    <button onclick="actualizarPerfil()" class="mt-4 bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 transition-colors font-semibold">
+                        💾 Guardar Información
+                    </button>
+                </div>
+
+                <!-- Cambiar Contraseña -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">🔒 Cambiar Contraseña</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña actual:</label>
+                            <input type="password" id="password-actual" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nueva contraseña:</label>
+                            <input type="password" id="password-nueva" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar nueva contraseña:</label>
+                            <input type="password" id="password-confirmar" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                        </div>
+                    </div>
+                    <button onclick="cambiarPassword()" class="mt-4 bg-orange-600 text-white px-6 py-2 rounded-lg hover:bg-orange-700 transition-colors font-semibold">
+                        🔑 Cambiar Contraseña
+                    </button>
+                </div>
+
+                <!-- Estadísticas Personales -->
+                <div class="bg-gray-50 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4">📊 Mis Estadísticas</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-teal-600" id="mis-ventas-hoy">0</div>
+                            <div class="text-sm text-gray-600">Ventas Hoy</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="mis-ventas-total">0</div>
+                            <div class="text-sm text-gray-600">Ventas Total</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600" id="mi-recaudado">Q0</div>
+                            <div class="text-sm text-gray-600">Recaudado</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="dias-activo">0</div>
+                            <div class="text-sm text-gray-600">Días Activo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección Admin -->
+        <div id="admin-section" class="section hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">👥 Administración de Usuarios</h2>
+                
+                <!-- Agregar Usuario -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Agregar Nuevo Usuario</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de usuario:</label>
+                            <input type="text" id="nuevo-usuario" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña:</label>
+                            <input type="password" id="nueva-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500">
+                        </div>
+                    </div>
+                    <button onclick="agregarUsuario()" class="mt-4 bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                        Agregar Usuario
+                    </button>
+                </div>
+
+                <!-- Lista de Usuarios -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Usuarios del Sistema</h3>
+                    <div class="space-y-2" id="lista-usuarios">
+                        <!-- Los usuarios se cargan dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Gestión de Ventas -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">📝 Gestión de Registros de Ventas</h3>
+                    <p class="text-sm text-gray-600 mb-4">Edita, modifica o elimina registros de ventas individuales.</p>
+                    
+                    <!-- Filtros -->
+                    <div class="flex space-x-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filtrar por fecha:</label>
+                            <input type="date" id="filtro-fecha" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVentas()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filtrar por área:</label>
+                            <select id="filtro-area" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVentas()">
+                                <option value="">Todas las áreas</option>
+                                <option value="Primaria">Primaria</option>
+                                <option value="Secundaria">Secundaria</option>
+                                <option value="Maestros">Maestros</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="limpiarFiltros()" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm">
+                                Limpiar Filtros
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Ventas para Editar -->
+                    <div class="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
+                        <div id="lista-ventas-admin" class="space-y-1 p-2">
+                            <!-- Las ventas se cargan dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm text-gray-500 mt-2">
+                        Total de registros: <span id="total-registros">0</span>
+                    </div>
+                </div>
+
+                <!-- Gestión de Datos -->
+                <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-red-800">⚠️ Zona Peligrosa - Gestión de Datos</h3>
+                    <p class="text-sm text-red-600 mb-4">Las siguientes acciones son irreversibles. Úsalas con extrema precaución.</p>
+                    
+                    <div class="space-y-3">
+                        <button onclick="limpiarHistorial()" class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                            🗑️ Eliminar TODAS las Ventas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer id="main-footer" class="bg-white border-t border-gray-200 py-3 mt-8 no-print hidden">
+        <div class="max-w-7xl mx-auto px-4 text-right">
+            <p class="text-xs text-gray-400">
+                Diseño por: <span class="font-medium text-indigo-500">Andrés Salazar</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Área de impresión (oculta) -->
+    <div id="print-area" class="print-only">
+        <!-- El contenido se genera dinámicamente -->
+    </div>
+
+    <script>
+        // Datos iniciales
+        const productosIniciales = [
+            { id: 1, nombre: 'Shuko', precio: 15, costo: 9 },
+            { id: 2, nombre: 'Pizza', precio: 10, costo: 5.6 },
+            { id: 3, nombre: 'Brownie', precio: 8, costo: 0 },
+            { id: 4, nombre: 'Granizada variada', precio: 10, costo: 0 },
+            { id: 5, nombre: 'Galletas', precio: 7, costo: 0 },
+            { id: 6, nombre: 'Chips preparados', precio: 5, costo: 0 },
+            { id: 7, nombre: 'Takis preparados', precio: 7, costo: 0 },
+            { id: 8, nombre: 'Combo A (Shuko + agua)', precio: 20, costo: 0 },
+            { id: 9, nombre: 'Combo B (2 Shuko + agua + chips)', precio: 30, costo: 0 },
+            { id: 10, nombre: 'Combo C (Pizza + agua)', precio: 15, costo: 0 },
+            { id: 11, nombre: 'Combo D (2 Pizza + agua + chips)', precio: 25, costo: 0 },
+            { id: 12, nombre: 'Fresas con crema', precio: 20, costo: 0 },
+            { id: 13, nombre: 'Helados variados', precio: 15, costo: 0 }
+        ];
+
+        // Usuarios iniciales del sistema
+        const usuariosIniciales = {
+            'jasalazar': 'salandrew',
+            'jaestrada': 'boya'
+        };
+
+        // Perfiles de usuarios iniciales
+        const perfilesIniciales = {
+            'jasalazar': {
+                nombre: 'José Antonio',
+                apellido: 'Salazar',
+                email: 'jasalazar@colegio.edu.gt',
+                fechaCreacion: new Date().toISOString(),
+                ultimoAcceso: new Date().toISOString()
+            },
+            'jaestrada': {
+                nombre: 'José Antonio',
+                apellido: 'Estrada',
+                email: 'jaestrada@colegio.edu.gt',
+                fechaCreacion: new Date().toISOString(),
+                ultimoAcceso: new Date().toISOString()
+            }
+        };
+
+        // Estado de la aplicación
+        let productos = [];
+        let ventas = [];
+        let usuarios = {...usuariosIniciales}; // Inicializar con usuarios por defecto
+        let perfiles = {...perfilesIniciales}; // Inicializar con perfiles por defecto
+        let areaSeleccionada = 'Primaria';
+        let productoSeleccionado = null;
+        let cantidad = 1;
+        let usuarioActual = null;
+
+        // Cargar usuarios y perfiles al inicio
+        window.addEventListener('load', function() {
+            const usuariosGuardados = localStorage.getItem('usuarios');
+            if (usuariosGuardados) {
+                usuarios = JSON.parse(usuariosGuardados);
+            } else {
+                usuarios = {...usuariosIniciales};
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            }
+
+            const perfilesGuardados = localStorage.getItem('perfiles');
+            if (perfilesGuardados) {
+                perfiles = JSON.parse(perfilesGuardados);
+            } else {
+                perfiles = {...perfilesIniciales};
+                localStorage.setItem('perfiles', JSON.stringify(perfiles));
+            }
+        });
+
+        // Login
+        function login(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('login-usuario').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (usuarios[usuario] && usuarios[usuario] === password) {
+                usuarioActual = usuario;
+                
+                // Actualizar último acceso
+                if (perfiles[usuario]) {
+                    perfiles[usuario].ultimoAcceso = new Date().toISOString();
+                    localStorage.setItem('perfiles', JSON.stringify(perfiles));
+                }
+                
+                // Mostrar nombre en lugar de usuario
+                const perfil = perfiles[usuario];
+                const nombreMostrar = perfil && perfil.nombre ? perfil.nombre : usuario;
+                document.getElementById('nombre-usuario').textContent = nombreMostrar;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-header').classList.remove('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                document.getElementById('main-footer').classList.remove('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+                
+                // Inicializar el sistema
+                init();
+                showSection('ventas');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+                document.getElementById('login-password').value = '';
+            }
+        }
+
+        // Logout
+        function logout() {
+            usuarioActual = null;
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('main-header').classList.add('hidden');
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('main-footer').classList.add('hidden');
+            document.getElementById('login-usuario').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        // Inicialización
+        function init() {
+            // Cargar datos del localStorage o usar datos iniciales
+            productos = JSON.parse(localStorage.getItem('productos')) || productosIniciales;
+            ventas = JSON.parse(localStorage.getItem('ventas')) || [];
+            
+            // Normalizar IDs de ventas como strings - corregir null/undefined también
+            let huboCambios = false;
+            ventas.forEach((venta, index) => {
+                if (venta.id === null || venta.id === undefined || typeof venta.id !== 'string') {
+                    // Si el ID es null/undefined, generar uno nuevo basado en timestamp + índice
+                    venta.id = venta.id ? String(venta.id) : String(Date.now() + index);
+                    huboCambios = true;
+                }
+            });
+            
+            // Guardar si hubo cambios en los IDs
+            if (huboCambios) {
+                localStorage.setItem('ventas', JSON.stringify(ventas));
+            }
+            
+            // Cargar usuarios - SIEMPRE usar los iniciales si no hay datos guardados
+            const usuariosGuardados = localStorage.getItem('usuarios');
+            if (usuariosGuardados) {
+                usuarios = JSON.parse(usuariosGuardados);
+            } else {
+                usuarios = {...usuariosIniciales}; // Copia de los usuarios iniciales
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            }
+
+            // Cargar perfiles
+            const perfilesGuardados = localStorage.getItem('perfiles');
+            if (perfilesGuardados) {
+                perfiles = JSON.parse(perfilesGuardados);
+            } else {
+                perfiles = {...perfilesIniciales};
+                localStorage.setItem('perfiles', JSON.stringify(perfiles));
+            }
+            
+            // Guardar datos iniciales si no existen
+            if (!localStorage.getItem('productos')) {
+                localStorage.setItem('productos', JSON.stringify(productos));
+            }
+
+            renderProductos();
+            renderTicketProductos();
+            renderPreciosProductos();
+            renderUsuarios();
+            updateReportes();
+            selectArea('Primaria');
+            renderUltimasVentas();
+        }
+
+        // Navegación
+        function showSection(section, ev = null) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Actualizar botones de navegación
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-white');
+            });
+            if (ev && ev.target) {
+                ev.target.classList.add('ring-2', 'ring-white');
+            }
+
+            if (section === 'reportes') {
+                updateReportes();
+            } else if (section === 'perfil') {
+                cargarPerfil();
+            } else if (section === 'admin') {
+                // Cargar todas las ventas al entrar a admin
+                ventasFiltradas = [...ventas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                renderVentasAdmin();
+            }
+        }
+
+        // Selección de área
+        function selectArea(area) {
+            areaSeleccionada = area;
+            document.querySelectorAll('.area-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-blue-500', 'ring-green-500', 'ring-purple-500');
+            });
+            
+            const selectedBtn = document.querySelector(`[data-area="${area}"]`);
+            if (area === 'Primaria') selectedBtn.classList.add('ring-2', 'ring-blue-500');
+            else if (area === 'Secundaria') selectedBtn.classList.add('ring-2', 'ring-green-500');
+            else selectedBtn.classList.add('ring-2', 'ring-purple-500');
+        }
+
+        // Renderizar productos
+        function renderProductos() {
+            const grid = document.getElementById('productos-grid');
+            grid.innerHTML = productos.map(producto => `
+                <button onclick="selectProducto(${producto.id}, this)" class="producto-btn bg-white border-2 border-gray-200 rounded-xl p-4 hover:border-indigo-500 hover:shadow-lg transition-all text-left">
+                    <div class="font-semibold text-gray-800">${producto.nombre}</div>
+                    <div class="text-indigo-600 font-bold">Q${producto.precio}</div>
+                </button>
+            `).join('');
+        }
+
+        // Seleccionar producto
+        function selectProducto(id, btnEl) {
+            productoSeleccionado = productos.find(p => p.id === id);
+            cantidad = 1;
+            
+            document.getElementById('producto-seleccionado').classList.remove('hidden');
+            document.getElementById('producto-nombre').textContent = productoSeleccionado.nombre;
+            document.getElementById('producto-precio').textContent = `Q${productoSeleccionado.precio}`;
+            document.getElementById('cantidad-display').textContent = cantidad;
+            document.getElementById('notas-input').value = '';
+            updateTotal();
+
+            // Highlight del producto seleccionado
+            document.querySelectorAll('.producto-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'shadow-lg');
+            });
+            if (btnEl) btnEl.classList.add('border-indigo-500', 'shadow-lg');
+        }
+
+        // Cambiar cantidad
+        function changeCantidad(delta) {
+            cantidad = Math.max(1, cantidad + delta);
+            document.getElementById('cantidad-display').textContent = cantidad;
+            updateTotal();
+        }
+
+        // Actualizar total
+        function updateTotal() {
+            if (productoSeleccionado) {
+                const total = productoSeleccionado.precio * cantidad;
+                document.getElementById('total-display').textContent = `Q${total}`;
+            }
+        }
+
+        // Limpiar selección
+        function clearSelection() {
+            productoSeleccionado = null;
+            document.getElementById('producto-seleccionado').classList.add('hidden');
+            document.querySelectorAll('.producto-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'shadow-lg');
+            });
+        }
+
+        // Registrar venta
+        function registrarVenta() {
+            if (!productoSeleccionado) return;
+
+            const uid = (crypto && crypto.randomUUID) ? crypto.randomUUID()
+                : (Date.now().toString(36)+Math.random().toString(36).slice(2));
+            const venta = {
+                id: uid,
+                fecha: new Date().toISOString(),
+                producto: productoSeleccionado.nombre,
+                precio: productoSeleccionado.precio,
+                costo: productoSeleccionado.costo,
+                cantidad: cantidad,
+                area: areaSeleccionada,
+                notas: document.getElementById('notas-input').value,
+                total: productoSeleccionado.precio * cantidad,
+                usuario: usuarioActual
+            };
+
+            ventas.push(venta);
+            localStorage.setItem('ventas', JSON.stringify(ventas));
+
+            // Mostrar confirmación
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = `✅ Venta registrada: ${cantidad}x ${productoSeleccionado.nombre}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+
+            clearSelection();
+            renderUltimasVentas();
+        }
+
+        // Renderizar productos para tickets
+        function renderTicketProductos() {
+            const select = document.getElementById('ticket-producto');
+            select.innerHTML = '<option value="">Seleccionar producto...</option>' +
+                productos.map(p => `<option value="${p.nombre}">${p.nombre} - Q${p.precio}</option>`).join('');
+        }
+
+        // Actualizar preview de constancia
+        function updateConstanciaPreview() {
+            const nombre = document.getElementById('ticket-nombre').value || '-';
+            const clase = document.getElementById('ticket-clase').value || '-';
+            const producto = document.getElementById('ticket-producto').value || '-';
+            const cantidad = document.getElementById('ticket-cantidad').value || '-';
+            const fecha = new Date().toLocaleDateString('es-GT');
+
+            document.getElementById('preview-nombre').textContent = nombre;
+            document.getElementById('preview-clase').textContent = clase;
+            document.getElementById('preview-producto').textContent = producto;
+            document.getElementById('preview-cantidad').textContent = cantidad;
+            document.getElementById('preview-fecha').textContent = fecha;
+        }
+
+        // Event listeners para preview
+        ['ticket-nombre', 'ticket-clase', 'ticket-producto', 'ticket-cantidad'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateConstanciaPreview);
+        });
+
+        // Imprimir constancia
+        function imprimirConstancia() {
+            const nombre = document.getElementById('ticket-nombre').value;
+            const clase = document.getElementById('ticket-clase').value;
+            const producto = document.getElementById('ticket-producto').value;
+            const cantidad = document.getElementById('ticket-cantidad').value;
+
+            if (!nombre || !clase || !producto || !cantidad) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            const fecha = new Date().toLocaleDateString('es-GT');
+            const printContent = `
+                <div style="text-align: center; padding: 40px; font-family: Arial, sans-serif;">
+                    <h1 style="color: #4f46e5; margin-bottom: 10px;">Cabecitas de Algodón 2025</h1>
+                    <h2 style="margin-bottom: 30px;">Constancia de entrega de tickets</h2>
+                    <div style="text-align: left; max-width: 400px; margin: 0 auto; line-height: 2;">
+                        <p><strong>Nombre:</strong> ${nombre}</p>
+                        <p><strong>Clase:</strong> ${clase}</p>
+                        <p><strong>Producto:</strong> ${producto}</p>
+                        <p><strong>Cantidad:</strong> ${cantidad}</p>
+                        <p><strong>Fecha:</strong> ${fecha}</p>
+                    </div>
+                    <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                        <p style="font-size: 14px; color: #6b7280;">¡Gracias por participar! ❤️</p>
+                    </div>
+                </div>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head><title>Constancia - ${nombre}</title></head>
+                    <body>${printContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Actualizar reportes
+        function updateReportes() {
+            const totalRecaudado = ventas.reduce((sum, v) => sum + v.total, 0);
+            const totalCostos = ventas.reduce((sum, v) => sum + (v.costo * v.cantidad), 0);
+            const ganancia = totalRecaudado - totalCostos;
+            const pizzasVendidas = ventas.filter(v => v.producto.toLowerCase().includes('pizza')).reduce((sum, v) => sum + v.cantidad, 0);
+
+            document.getElementById('kpi-recaudado').textContent = `Q${totalRecaudado}`;
+            document.getElementById('kpi-costos').textContent = `Q${totalCostos.toFixed(2)}`;
+            document.getElementById('kpi-ganancia').textContent = `Q${ganancia.toFixed(2)}`;
+            document.getElementById('kpi-pizzas').textContent = pizzasVendidas;
+
+            // Resumen por producto
+            const resumenProductos = {};
+            ventas.forEach(venta => {
+                if (!resumenProductos[venta.producto]) {
+                    resumenProductos[venta.producto] = {
+                        cantidad: 0,
+                        total: 0,
+                        costo: venta.costo,
+                        precio: venta.precio
+                    };
+                }
+                resumenProductos[venta.producto].cantidad += venta.cantidad;
+                resumenProductos[venta.producto].total += venta.total;
+            });
+
+            const tablaProductos = document.getElementById('tabla-productos');
+            tablaProductos.innerHTML = Object.entries(resumenProductos).map(([producto, data]) => {
+                const gananciaProducto = data.total - (data.costo * data.cantidad);
+                return `
+                    <tr class="border-b">
+                        <td class="py-2">${producto}</td>
+                        <td class="text-center py-2">${data.cantidad}</td>
+                        <td class="text-right py-2">Q${data.total}</td>
+                        <td class="text-right py-2 ${gananciaProducto >= 0 ? 'text-green-600' : 'text-red-600'}">Q${gananciaProducto.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Resumen por área
+            const resumenAreas = { Primaria: 0, Secundaria: 0, Maestros: 0 };
+            ventas.forEach(venta => {
+                resumenAreas[venta.area] += venta.total;
+            });
+
+            document.getElementById('area-primaria').textContent = `Q${resumenAreas.Primaria}`;
+            document.getElementById('area-secundaria').textContent = `Q${resumenAreas.Secundaria}`;
+            document.getElementById('area-maestros').textContent = `Q${resumenAreas.Maestros}`;
+        }
+
+        // Imprimir reporte
+        function imprimirReporte(tipo = 'total') {
+            const hoy = new Date();
+            const fechaHoy = hoy.toISOString().split('T')[0];
+            const fecha = hoy.toLocaleDateString('es-GT');
+            
+            // Filtrar ventas según el tipo de reporte
+            let ventasFiltradas = ventas;
+            let tituloReporte = 'Reporte de Ventas';
+            
+            if (tipo === 'dia') {
+                ventasFiltradas = ventas.filter(venta => {
+                    const fechaVenta = new Date(venta.fecha).toISOString().split('T')[0];
+                    return fechaVenta === fechaHoy;
+                });
+                tituloReporte = 'Reporte del Día';
+            }
+
+            const totalRecaudado = ventasFiltradas.reduce((sum, v) => sum + v.total, 0);
+            const totalCostos = ventasFiltradas.reduce((sum, v) => sum + (v.costo * v.cantidad), 0);
+            const ganancia = totalRecaudado - totalCostos;
+
+            // Resumen por producto
+            const resumenProductos = {};
+            ventasFiltradas.forEach(venta => {
+                if (!resumenProductos[venta.producto]) {
+                    resumenProductos[venta.producto] = { cantidad: 0, total: 0, costo: venta.costo };
+                }
+                resumenProductos[venta.producto].cantidad += venta.cantidad;
+                resumenProductos[venta.producto].total += venta.total;
+            });
+
+            // Resumen por área
+            const resumenAreas = { Primaria: 0, Secundaria: 0, Maestros: 0 };
+            ventasFiltradas.forEach(venta => {
+                resumenAreas[venta.area] += venta.total;
+            });
+
+            const tablaHTML = Object.entries(resumenProductos).map(([producto, data]) => {
+                const gananciaProducto = data.total - (data.costo * data.cantidad);
+                return `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${producto}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${data.cantidad}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">Q${data.total}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">Q${gananciaProducto.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const printContent = `
+                <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                            <img src="https://principedeasturias.edu.gt/images/logotipos/LOGO-PRINCIPES-Jul-2022-01--1---1-.png" 
+                                 alt="Logo Colegio" 
+                                 style="height: 60px; margin-right: 20px;"
+                                 onerror="this.style.display='none';">
+                            <div style="text-align: center;">
+                                <h1 style="color: #4f46e5; margin: 0; font-size: 24px;">Cabecitas de Algodón 2025</h1>
+                                <p style="margin: 5px 0; color: #666; font-size: 14px;">Colegio Príncipe de Asturias</p>
+                            </div>
+                        </div>
+                        <h2 style="margin-bottom: 10px;">${tituloReporte}</h2>
+                        <p style="color: #666;">Fecha: ${fecha}</p>
+                        ${tipo === 'dia' ? `<p style="color: #666; font-size: 14px;">Ventas registradas hoy</p>` : ''}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <h3>Resumen General</h3>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Total Recaudado:</strong></td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">Q${totalRecaudado}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Total Costos:</strong></td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">Q${totalCostos.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #f9f9f9;"><strong>Ganancia Neta:</strong></td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right; font-weight: bold;">Q${ganancia.toFixed(2)}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3>Resumen por Área</h3>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #e3f2fd;">Primaria</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">Q${resumenAreas.Primaria}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #e8f5e8;">Secundaria</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">Q${resumenAreas.Secundaria}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd; background: #f3e5f5;">Maestros</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">Q${resumenAreas.Maestros}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <h3>Detalle por Producto</h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f9f9f9;">
+                                    <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Producto</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Cantidad</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd; text-align: right;">Total</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd; text-align: right;">Ganancia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tablaHTML}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                        <p style="color: #666;">¡Gracias por apoyar! ❤️</p>
+                        <p style="color: #999; font-size: 12px; margin-top: 10px;">Generado el ${fecha} - Sistema POS Cabecitas de Algodón</p>
+                    </div>
+                </div>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head><title>${tituloReporte} - Cabecitas de Algodón 2025</title></head>
+                    <body>${printContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Gestión de Precios
+        function renderPreciosProductos() {
+            const container = document.getElementById('precios-productos');
+            container.innerHTML = productos.map(producto => {
+                const ganancia = producto.precio - producto.costo;
+                return `
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-semibold text-gray-800">${producto.nombre}</h4>
+                            <button onclick="eliminarProducto(${producto.id})" class="text-red-500 hover:text-red-700 text-sm">🗑️</button>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-gray-600 mb-1">Nombre:</label>
+                                <input type="text" value="${producto.nombre}" 
+                                       class="w-full px-2 py-1 text-sm border rounded" 
+                                       onchange="updateProductoNombre(${producto.id}, this.value)">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs text-gray-600 mb-1">Precio Venta:</label>
+                                    <div class="flex items-center">
+                                        <span class="text-xs text-gray-500 mr-1">Q</span>
+                                        <input type="number" value="${producto.precio}" min="0" step="0.5" 
+                                               class="flex-1 px-2 py-1 text-sm border rounded" 
+                                               onchange="updateProductoPrecio(${producto.id}, this.value)">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs text-gray-600 mb-1">Costo Proveedor:</label>
+                                    <div class="flex items-center">
+                                        <span class="text-xs text-gray-500 mr-1">Q</span>
+                                        <input type="number" value="${producto.costo}" min="0" step="0.1" 
+                                               class="flex-1 px-2 py-1 text-sm border rounded" 
+                                               onchange="updateProductoCosto(${producto.id}, this.value)">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-xs ${ganancia >= 0 ? 'text-green-600' : 'text-red-600'} font-medium">
+                                Ganancia: Q${ganancia.toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function agregarProducto() {
+            const nombre = prompt('Nombre del nuevo producto:');
+            if (!nombre) return;
+            
+            const precio = parseFloat(prompt('Precio de venta:') || '0');
+            const costo = parseFloat(prompt('Costo del proveedor:') || '0');
+            
+            const nuevoId = Math.max(...productos.map(p => p.id)) + 1;
+            const nuevoProducto = {
+                id: nuevoId,
+                nombre: nombre,
+                precio: precio,
+                costo: costo
+            };
+            
+            productos.push(nuevoProducto);
+            localStorage.setItem('productos', JSON.stringify(productos));
+            
+            renderProductos();
+            renderTicketProductos();
+            renderPreciosProductos();
+        }
+
+        function eliminarProducto(id) {
+            const producto = productos.find(p => p.id === id);
+            if (!producto) {
+                alert('❌ Error: Producto no encontrado');
+                return;
+            }
+            
+            // ELIMINAR INMEDIATAMENTE (sin confirmación)
+            try {
+                // Guardar para undo
+                const productoParaUndo = {
+                    producto: {...producto},
+                    timestamp: Date.now()
+                };
+                productosEliminados.push(productoParaUndo);
+                
+                // Eliminar del array
+                productos = productos.filter(p => p.id !== id);
+                localStorage.setItem('productos', JSON.stringify(productos));
+                
+                renderProductos();
+                renderTicketProductos();
+                renderPreciosProductos();
+
+                // Mostrar toast con UNDO
+                mostrarToastUndoProducto(producto);
+                
+            } catch (error) {
+                console.error('Error eliminando producto:', error);
+                alert('Error al eliminar el producto. Inténtalo de nuevo.');
+            }
+        }
+
+        function updateProductoNombre(id, nuevoNombre) {
+            if (confirm('¿Estás seguro que deseas cambiar el nombre?')) {
+                const producto = productos.find(p => p.id === id);
+                producto.nombre = nuevoNombre;
+                localStorage.setItem('productos', JSON.stringify(productos));
+                renderProductos();
+                renderTicketProductos();
+            } else {
+                renderPreciosProductos();
+            }
+        }
+
+        function updateProductoPrecio(id, nuevoPrecio) {
+            if (confirm('¿Estás seguro que deseas cambiar el precio?')) {
+                const producto = productos.find(p => p.id === id);
+                producto.precio = parseFloat(nuevoPrecio);
+                localStorage.setItem('productos', JSON.stringify(productos));
+                renderProductos();
+                renderTicketProductos();
+                renderPreciosProductos();
+            } else {
+                renderPreciosProductos();
+            }
+        }
+
+        function updateProductoCosto(id, nuevoCosto) {
+            if (confirm('¿Estás seguro que deseas cambiar el costo?')) {
+                const producto = productos.find(p => p.id === id);
+                producto.costo = parseFloat(nuevoCosto);
+                localStorage.setItem('productos', JSON.stringify(productos));
+                renderPreciosProductos();
+            } else {
+                renderPreciosProductos();
+            }
+        }
+
+        // Gestión de Usuarios
+        function renderUsuarios() {
+            const container = document.getElementById('lista-usuarios');
+            container.innerHTML = Object.keys(usuarios).map(usuario => {
+                const esProtegido = usuario === 'jasalazar';
+                return `
+                    <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                        <span class="font-medium">${usuario} ${esProtegido ? '<span class="text-xs text-indigo-600 font-semibold">(Admin Principal)</span>' : ''}</span>
+                        ${esProtegido ? 
+                            '<span class="text-gray-400 text-sm">🔒 Protegido</span>' : 
+                            `<button onclick="eliminarUsuario('${usuario}')" class="text-red-500 hover:text-red-700 text-sm">🗑️ Eliminar</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function agregarUsuario() {
+            const usuario = document.getElementById('nuevo-usuario').value.trim();
+            const password = document.getElementById('nueva-password').value.trim();
+            
+            if (!usuario || !password) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            if (usuarios[usuario]) {
+                alert('Este usuario ya existe');
+                return;
+            }
+            
+            usuarios[usuario] = password;
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+            // Crear perfil básico para el nuevo usuario
+            perfiles[usuario] = {
+                nombre: usuario,
+                apellido: '',
+                email: '',
+                fechaCreacion: new Date().toISOString(),
+                ultimoAcceso: new Date().toISOString()
+            };
+            localStorage.setItem('perfiles', JSON.stringify(perfiles));
+            
+            document.getElementById('nuevo-usuario').value = '';
+            document.getElementById('nueva-password').value = '';
+            
+            renderUsuarios();
+            
+            // Mostrar confirmación
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = `✅ Usuario "${usuario}" agregado correctamente`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function eliminarUsuario(usuario) {
+            // Proteger usuario principal jasalazar
+            if (usuario === 'jasalazar') {
+                alert('El usuario "jasalazar" es el administrador principal y no puede ser eliminado.');
+                return;
+            }
+
+            if (usuario === usuarioActual) {
+                alert('No puedes eliminar tu propio usuario mientras estás conectado');
+                return;
+            }
+
+            // Verificar que no sea el último usuario
+            const totalUsuarios = Object.keys(usuarios).length;
+            if (totalUsuarios <= 1) {
+                alert('No se puede eliminar el último usuario del sistema. Debe haber al menos un usuario activo.');
+                return;
+            }
+            
+            // ELIMINAR INMEDIATAMENTE (sin confirmación)
+            try {
+                // Guardar para undo
+                const usuarioParaUndo = {
+                    usuario: usuario,
+                    password: usuarios[usuario],
+                    perfil: perfiles[usuario] ? {...perfiles[usuario]} : null,
+                    timestamp: Date.now()
+                };
+                usuariosEliminados.push(usuarioParaUndo);
+                
+                // Eliminar usuario y perfil
+                delete usuarios[usuario];
+                if (perfiles[usuario]) {
+                    delete perfiles[usuario];
+                }
+                
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                localStorage.setItem('perfiles', JSON.stringify(perfiles));
+                renderUsuarios();
+
+                // Mostrar toast con UNDO
+                mostrarToastUndoUsuario(usuario);
+                
+            } catch (error) {
+                console.error('Error eliminando usuario:', error);
+                alert('Error al eliminar el usuario. Inténtalo de nuevo.');
+            }
+        }
+
+        // Estado del historial
+        let mostrarHistorialCompleto = false;
+
+        // Renderizar últimas ventas
+        function renderUltimasVentas() {
+            const container = document.getElementById('lista-ultimas-ventas');
+            
+            if (ventas.length === 0) {
+                document.getElementById('ultimas-ventas').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('ultimas-ventas').classList.remove('hidden');
+            
+            // Mostrar últimas 5 o todas según el estado
+            const ventasAMostrar = mostrarHistorialCompleto ? 
+                ventas.slice().reverse() : 
+                ventas.slice(-5).reverse();
+            
+            container.innerHTML = ventasAMostrar.map(venta => {
+                const fecha = new Date(venta.fecha);
+                const fechaFormateada = fecha.toLocaleDateString('es-GT');
+                const horaFormateada = fecha.toLocaleTimeString('es-GT', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                const idStr = String(venta.id);
+                
+                return `
+                    <div class="flex items-center p-3 bg-white rounded-lg border gap-3">
+                        <div class="flex-1">
+                            <div class="font-medium">${venta.cantidad}x ${venta.producto}</div>
+                            <div class="text-sm text-gray-500">${venta.area} • ${fechaFormateada} ${horaFormateada}</div>
+                            ${venta.notas ? `<div class="text-xs text-gray-400">"${venta.notas}"</div>` : ''}
+                            ${venta.usuario ? `<div class="text-xs text-blue-500">Por: ${venta.usuario}</div>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-indigo-600">Q${venta.total}</div>
+                        </div>
+
+                    </div>
+                `;
+            }).join('');
+            
+            // Actualizar texto del botón
+            const btnToggle = document.getElementById('btn-toggle-historial');
+            btnToggle.textContent = mostrarHistorialCompleto ? 'Ver Últimas 5' : 'Ver Todo';
+        }
+
+        // Toggle historial completo
+        function toggleHistorialCompleto() {
+            mostrarHistorialCompleto = !mostrarHistorialCompleto;
+            renderUltimasVentas();
+        }
+
+
+
+        // Limpiar todo el historial
+        function limpiarHistorial() {
+            if (ventas.length === 0) {
+                alert('No hay ventas para eliminar');
+                return;
+            }
+            
+            // ELIMINAR INMEDIATAMENTE (sin confirmaciones múltiples)
+            try {
+                // Guardar para undo
+                ventasLimpiadasCompletas = {
+                    ventas: [...ventas], // Copia completa del array
+                    cantidad: ventas.length,
+                    total: ventas.reduce((sum, v) => sum + v.total, 0),
+                    timestamp: Date.now()
+                };
+                
+                // Vaciar arrays
+                ventas.length = 0;
+                ventasFiltradas.length = 0;
+                localStorage.setItem('ventas', JSON.stringify(ventas));
+                
+                renderUltimasVentas();
+                renderVentasAdmin();
+                updateReportes();
+                
+                // Mostrar toast con UNDO
+                mostrarToastUndoHistorialCompleto();
+                
+            } catch (error) {
+                console.error('Error limpiando historial:', error);
+                alert('Error al limpiar el historial. Inténtalo de nuevo.');
+            }
+        }
+
+
+
+        // Variables para filtros de admin
+        let ventasFiltradas = [];
+
+        // Renderizar ventas en admin
+        function renderVentasAdmin() {
+            const container = document.getElementById('lista-ventas-admin');
+            
+            if (ventasFiltradas.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">No hay registros que mostrar</div>';
+                document.getElementById('total-registros').textContent = '0';
+                return;
+            }
+            
+            container.innerHTML = ventasFiltradas.map(venta => {
+                const fecha = new Date(venta.fecha);
+                const fechaFormateada = fecha.toLocaleDateString('es-GT');
+                const horaFormateada = fecha.toLocaleTimeString('es-GT', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                const idStr = String(venta.id);
+                
+                return `
+                    <div class="flex items-center p-3 bg-white rounded-lg border gap-3 hover:bg-gray-50">
+                        <div class="flex-1">
+                            <div class="font-medium">${venta.cantidad}x ${venta.producto}</div>
+                            <div class="text-sm text-gray-500">${venta.area} • ${fechaFormateada} ${horaFormateada}</div>
+                            ${venta.notas ? `<div class="text-xs text-gray-400">"${venta.notas}"</div>` : ''}
+                            ${venta.usuario ? `<div class="text-xs text-blue-500">Por: ${venta.usuario}</div>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-indigo-600">Q${venta.total}</div>
+                        </div>
+                        <div class="flex space-x-1">
+                            <button onclick="editarVenta('${idStr}')" 
+                                    class="w-8 h-8 bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-700 rounded-lg flex items-center justify-center transition-colors duration-200">
+                                ✏️
+                            </button>
+                            <button onclick="eliminarVentaAdmin('${idStr}')" 
+                                    class="w-8 h-8 bg-red-100 hover:bg-red-200 text-red-600 hover:text-red-700 rounded-lg flex items-center justify-center transition-colors duration-200">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('total-registros').textContent = ventasFiltradas.length;
+        }
+
+        // Filtrar ventas
+        function filtrarVentas() {
+            const fechaFiltro = document.getElementById('filtro-fecha').value;
+            const areaFiltro = document.getElementById('filtro-area').value;
+            
+            ventasFiltradas = ventas.filter(venta => {
+                let cumpleFecha = true;
+                let cumpleArea = true;
+                
+                if (fechaFiltro) {
+                    const fechaVenta = new Date(venta.fecha).toISOString().split('T')[0];
+                    cumpleFecha = fechaVenta === fechaFiltro;
+                }
+                
+                if (areaFiltro) {
+                    cumpleArea = venta.area === areaFiltro;
+                }
+                
+                return cumpleFecha && cumpleArea;
+            });
+            
+            // Ordenar por fecha más reciente primero
+            ventasFiltradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            renderVentasAdmin();
+        }
+
+        // Limpiar filtros
+        function limpiarFiltros() {
+            document.getElementById('filtro-fecha').value = '';
+            document.getElementById('filtro-area').value = '';
+            ventasFiltradas = [...ventas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            renderVentasAdmin();
+        }
+
+        // Editar venta
+        function editarVenta(ventaId) {
+            const idBuscado = String(ventaId);
+            const venta = ventas.find(v => String(v.id) === idBuscado);
+            
+            if (!venta) {
+                alert('❌ Error: Venta no encontrada');
+                return;
+            }
+            
+            // Crear formulario de edición
+            const nuevaCantidad = prompt(`Editar cantidad:\n\nProducto: ${venta.producto}\nCantidad actual: ${venta.cantidad}\nPrecio unitario: Q${venta.precio}\n\nNueva cantidad:`, venta.cantidad);
+            
+            if (nuevaCantidad === null) return; // Cancelado
+            
+            const cantidad = parseInt(nuevaCantidad);
+            if (isNaN(cantidad) || cantidad < 1) {
+                alert('Por favor ingresa una cantidad válida (mayor a 0)');
+                return;
+            }
+            
+            // Confirmar cambio
+            const nuevoTotal = venta.precio * cantidad;
+            if (!confirm(`¿Confirmar cambio?\n\nDe: ${venta.cantidad}x ${venta.producto} = Q${venta.total}\nA: ${cantidad}x ${venta.producto} = Q${nuevoTotal}`)) {
+                return;
+            }
+            
+            // Actualizar venta
+            venta.cantidad = cantidad;
+            venta.total = nuevoTotal;
+            
+            localStorage.setItem('ventas', JSON.stringify(ventas));
+            
+            // Actualizar interfaces
+            filtrarVentas();
+            renderUltimasVentas();
+            updateReportes();
+            
+            // Mostrar confirmación
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = `✏️ Venta editada: ${cantidad}x ${venta.producto}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Sistema de Undo Universal
+        let ventasEliminadas = []; // Stack para undo ventas
+        let usuariosEliminados = []; // Stack para undo usuarios
+        let productosEliminados = []; // Stack para undo productos
+        let ventasLimpiadasCompletas = null; // Para undo de limpieza completa
+        let timeoutUndo = null;
+
+        // Eliminar venta desde admin con UNDO
+        function eliminarVentaAdmin(ventaId) {
+            const idBuscado = String(ventaId);
+            
+            // Buscar la venta
+            let ventaEncontrada = null;
+            let indiceEncontrado = -1;
+            
+            for (let i = 0; i < ventas.length; i++) {
+                if (String(ventas[i].id) === idBuscado) {
+                    ventaEncontrada = ventas[i];
+                    indiceEncontrado = i;
+                    break;
+                }
+            }
+            
+            if (!ventaEncontrada) {
+                alert('❌ Error: Venta no encontrada');
+                return;
+            }
+            
+            // ELIMINAR INMEDIATAMENTE (sin confirmación)
+            try {
+                // Guardar para undo
+                const ventaParaUndo = {
+                    venta: {...ventaEncontrada},
+                    indice: indiceEncontrado,
+                    timestamp: Date.now()
+                };
+                ventasEliminadas.push(ventaParaUndo);
+                
+                // Eliminar del array
+                ventas.splice(indiceEncontrado, 1);
+                
+                // Guardar en localStorage
+                localStorage.setItem('ventas', JSON.stringify(ventas));
+                
+                // Actualizar interfaces
+                filtrarVentas();
+                renderUltimasVentas();
+                updateReportes();
+                
+                // Mostrar toast con UNDO
+                mostrarToastUndo(ventaEncontrada);
+                
+            } catch (error) {
+                console.error('Error eliminando venta:', error);
+                alert('Error al eliminar la venta. Inténtalo de nuevo.');
+            }
+        }
+
+        // Mostrar toast con opción de UNDO
+        function mostrarToastUndo(venta) {
+            // Limpiar timeout anterior
+            if (timeoutUndo) {
+                clearTimeout(timeoutUndo);
+            }
+            
+            // Remover toast anterior si existe
+            const toastAnterior = document.getElementById('toast-undo');
+            if (toastAnterior) {
+                toastAnterior.remove();
+            }
+            
+            // Crear nuevo toast
+            const toast = document.createElement('div');
+            toast.id = 'toast-undo';
+            toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-3';
+            toast.innerHTML = `
+                <div class="flex-1">
+                    <div class="font-semibold">🗑️ Eliminado: ${venta.cantidad}x ${venta.producto}</div>
+                    <div class="text-sm opacity-90">Q${venta.total}</div>
+                </div>
+                <button onclick="deshacerEliminacion()" class="bg-white text-red-500 px-3 py-1 rounded font-semibold hover:bg-gray-100 transition-colors">
+                    ↶ DESHACER
+                </button>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto-remover después de 8 segundos
+            timeoutUndo = setTimeout(() => {
+                if (toast && toast.parentNode) {
+                    toast.remove();
+                }
+                // Limpiar stack de undo después de 8 segundos
+                if (ventasEliminadas.length > 0) {
+                    const ahora = Date.now();
+                    ventasEliminadas = ventasEliminadas.filter(item => (ahora - item.timestamp) < 8000);
+                }
+            }, 8000);
+        }
+
+        // Mostrar toast para usuario eliminado
+        function mostrarToastUndoUsuario(usuario) {
+            limpiarToastAnterior();
+            
+            const toast = document.createElement('div');
+            toast.id = 'toast-undo';
+            toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-3';
+            toast.innerHTML = `
+                <div class="flex-1">
+                    <div class="font-semibold">🗑️ Usuario eliminado: ${usuario}</div>
+                </div>
+                <button onclick="deshacerEliminacionUsuario()" class="bg-white text-red-500 px-3 py-1 rounded font-semibold hover:bg-gray-100 transition-colors">
+                    ↶ DESHACER
+                </button>
+            `;
+            
+            document.body.appendChild(toast);
+            configurarTimeoutUndo();
+        }
+
+        // Mostrar toast para producto eliminado
+        function mostrarToastUndoProducto(producto) {
+            limpiarToastAnterior();
+            
+            const toast = document.createElement('div');
+            toast.id = 'toast-undo';
+            toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-3';
+            toast.innerHTML = `
+                <div class="flex-1">
+                    <div class="font-semibold">🗑️ Producto eliminado: ${producto.nombre}</div>
+                    <div class="text-sm opacity-90">Q${producto.precio}</div>
+                </div>
+                <button onclick="deshacerEliminacionProducto()" class="bg-white text-red-500 px-3 py-1 rounded font-semibold hover:bg-gray-100 transition-colors">
+                    ↶ DESHACER
+                </button>
+            `;
+            
+            document.body.appendChild(toast);
+            configurarTimeoutUndo();
+        }
+
+        // Mostrar toast para historial completo eliminado
+        function mostrarToastUndoHistorialCompleto() {
+            limpiarToastAnterior();
+            
+            const toast = document.createElement('div');
+            toast.id = 'toast-undo';
+            toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-3';
+            toast.innerHTML = `
+                <div class="flex-1">
+                    <div class="font-semibold">🗑️ Historial eliminado: ${ventasLimpiadasCompletas.cantidad} ventas</div>
+                    <div class="text-sm opacity-90">Total: Q${ventasLimpiadasCompletas.total}</div>
+                </div>
+                <button onclick="deshacerEliminacionHistorialCompleto()" class="bg-white text-red-500 px-3 py-1 rounded font-semibold hover:bg-gray-100 transition-colors">
+                    ↶ DESHACER
+                </button>
+            `;
+            
+            document.body.appendChild(toast);
+            configurarTimeoutUndo();
+        }
+
+        // Funciones auxiliares para el sistema de undo
+        function limpiarToastAnterior() {
+            if (timeoutUndo) {
+                clearTimeout(timeoutUndo);
+            }
+            
+            const toastAnterior = document.getElementById('toast-undo');
+            if (toastAnterior) {
+                toastAnterior.remove();
+            }
+        }
+
+        function configurarTimeoutUndo() {
+            timeoutUndo = setTimeout(() => {
+                const toast = document.getElementById('toast-undo');
+                if (toast && toast.parentNode) {
+                    toast.remove();
+                }
+                // Limpiar stacks después de 8 segundos
+                limpiarStacksUndo();
+            }, 8000);
+        }
+
+        function limpiarStacksUndo() {
+            const ahora = Date.now();
+            ventasEliminadas = ventasEliminadas.filter(item => (ahora - item.timestamp) < 8000);
+            usuariosEliminados = usuariosEliminados.filter(item => (ahora - item.timestamp) < 8000);
+            productosEliminados = productosEliminados.filter(item => (ahora - item.timestamp) < 8000);
+            
+            if (ventasLimpiadasCompletas && (ahora - ventasLimpiadasCompletas.timestamp) >= 8000) {
+                ventasLimpiadasCompletas = null;
+            }
+        }
+
+        // Deshacer eliminación de venta
+        function deshacerEliminacion() {
+            if (ventasEliminadas.length === 0) {
+                alert('No hay eliminaciones para deshacer');
+                return;
+            }
+            
+            const ultimaEliminacion = ventasEliminadas.pop();
+            const ventaRestaurada = ultimaEliminacion.venta;
+            const indiceOriginal = ultimaEliminacion.indice;
+            
+            try {
+                if (indiceOriginal >= 0 && indiceOriginal <= ventas.length) {
+                    ventas.splice(indiceOriginal, 0, ventaRestaurada);
+                } else {
+                    ventas.push(ventaRestaurada);
+                }
+                
+                localStorage.setItem('ventas', JSON.stringify(ventas));
+                filtrarVentas();
+                renderUltimasVentas();
+                updateReportes();
+                
+                limpiarToastYMostrarConfirmacion(`↶ Restaurado: ${ventaRestaurada.cantidad}x ${ventaRestaurada.producto}`);
+            } catch (error) {
+                console.error('Error restaurando venta:', error);
+                alert('Error al restaurar la venta. Inténtalo de nuevo.');
+            }
+        }
+
+        // Deshacer eliminación de usuario
+        function deshacerEliminacionUsuario() {
+            if (usuariosEliminados.length === 0) {
+                alert('No hay eliminaciones de usuarios para deshacer');
+                return;
+            }
+            
+            const ultimaEliminacion = usuariosEliminados.pop();
+            
+            try {
+                usuarios[ultimaEliminacion.usuario] = ultimaEliminacion.password;
+                if (ultimaEliminacion.perfil) {
+                    perfiles[ultimaEliminacion.usuario] = ultimaEliminacion.perfil;
+                }
+                
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                localStorage.setItem('perfiles', JSON.stringify(perfiles));
+                renderUsuarios();
+                
+                limpiarToastYMostrarConfirmacion(`↶ Usuario restaurado: ${ultimaEliminacion.usuario}`);
+            } catch (error) {
+                console.error('Error restaurando usuario:', error);
+                alert('Error al restaurar el usuario. Inténtalo de nuevo.');
+            }
+        }
+
+        // Deshacer eliminación de producto
+        function deshacerEliminacionProducto() {
+            if (productosEliminados.length === 0) {
+                alert('No hay eliminaciones de productos para deshacer');
+                return;
+            }
+            
+            const ultimaEliminacion = productosEliminados.pop();
+            
+            try {
+                productos.push(ultimaEliminacion.producto);
+                localStorage.setItem('productos', JSON.stringify(productos));
+                
+                renderProductos();
+                renderTicketProductos();
+                renderPreciosProductos();
+                
+                limpiarToastYMostrarConfirmacion(`↶ Producto restaurado: ${ultimaEliminacion.producto.nombre}`);
+            } catch (error) {
+                console.error('Error restaurando producto:', error);
+                alert('Error al restaurar el producto. Inténtalo de nuevo.');
+            }
+        }
+
+        // Deshacer eliminación de historial completo
+        function deshacerEliminacionHistorialCompleto() {
+            if (!ventasLimpiadasCompletas) {
+                alert('No hay historial eliminado para restaurar');
+                return;
+            }
+            
+            try {
+                ventas.length = 0;
+                ventas.push(...ventasLimpiadasCompletas.ventas);
+                ventasFiltradas = [...ventas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                
+                localStorage.setItem('ventas', JSON.stringify(ventas));
+                
+                renderUltimasVentas();
+                renderVentasAdmin();
+                updateReportes();
+                
+                limpiarToastYMostrarConfirmacion(`↶ Historial restaurado: ${ventasLimpiadasCompletas.cantidad} ventas`);
+                ventasLimpiadasCompletas = null;
+            } catch (error) {
+                console.error('Error restaurando historial:', error);
+                alert('Error al restaurar el historial. Inténtalo de nuevo.');
+            }
+        }
+
+        // Función auxiliar para limpiar toast y mostrar confirmación
+        function limpiarToastYMostrarConfirmacion(mensaje) {
+            const toast = document.getElementById('toast-undo');
+            if (toast) {
+                toast.remove();
+            }
+            
+            if (timeoutUndo) {
+                clearTimeout(timeoutUndo);
+            }
+            
+            const toastRestaurado = document.createElement('div');
+            toastRestaurado.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toastRestaurado.textContent = mensaje;
+            document.body.appendChild(toastRestaurado);
+            setTimeout(() => toastRestaurado.remove(), 3000);
+        }
+
+
+
+        // Atajos de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && productoSeleccionado) {
+                registrarVenta();
+            } else if (e.key === '1') {
+                selectArea('Primaria');
+            } else if (e.key === '2') {
+                selectArea('Secundaria');
+            } else if (e.key === '3') {
+                selectArea('Maestros');
+            }
+        });
+
+        // Funciones de Perfil
+        function cargarPerfil() {
+            if (!usuarioActual) return;
+
+            const perfil = perfiles[usuarioActual] || {};
+            
+            // Actualizar información del perfil
+            document.getElementById('perfil-usuario-actual').textContent = usuarioActual;
+            document.getElementById('perfil-inicial').textContent = usuarioActual.charAt(0).toUpperCase();
+            document.getElementById('perfil-nombre').value = perfil.nombre || '';
+            document.getElementById('perfil-apellido').value = perfil.apellido || '';
+            document.getElementById('perfil-email').value = perfil.email || '';
+
+            // Limpiar campos de contraseña
+            document.getElementById('password-actual').value = '';
+            document.getElementById('password-nueva').value = '';
+            document.getElementById('password-confirmar').value = '';
+
+            // Calcular estadísticas personales
+            calcularEstadisticasPersonales();
+        }
+
+        function actualizarPerfil() {
+            if (!usuarioActual) return;
+
+            const nombre = document.getElementById('perfil-nombre').value.trim();
+            const apellido = document.getElementById('perfil-apellido').value.trim();
+            const email = document.getElementById('perfil-email').value.trim();
+
+            if (!nombre) {
+                alert('Por favor ingresa tu nombre');
+                return;
+            }
+
+            // Crear o actualizar perfil
+            if (!perfiles[usuarioActual]) {
+                perfiles[usuarioActual] = {
+                    fechaCreacion: new Date().toISOString(),
+                    ultimoAcceso: new Date().toISOString()
+                };
+            }
+
+            perfiles[usuarioActual].nombre = nombre;
+            perfiles[usuarioActual].apellido = apellido;
+            perfiles[usuarioActual].email = email;
+            
+            localStorage.setItem('perfiles', JSON.stringify(perfiles));
+
+            // Actualizar el saludo en el header
+            document.getElementById('nombre-usuario').textContent = nombre;
+
+            // Mostrar confirmación
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = '✅ Perfil actualizado correctamente';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function cambiarPassword() {
+            if (!usuarioActual) return;
+
+            const passwordActual = document.getElementById('password-actual').value;
+            const passwordNueva = document.getElementById('password-nueva').value;
+            const passwordConfirmar = document.getElementById('password-confirmar').value;
+
+            // Validaciones
+            if (!passwordActual || !passwordNueva || !passwordConfirmar) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            if (usuarios[usuarioActual] !== passwordActual) {
+                alert('La contraseña actual es incorrecta');
+                document.getElementById('password-actual').value = '';
+                return;
+            }
+
+            if (passwordNueva.length < 4) {
+                alert('La nueva contraseña debe tener al menos 4 caracteres');
+                return;
+            }
+
+            if (passwordNueva !== passwordConfirmar) {
+                alert('Las contraseñas nuevas no coinciden');
+                document.getElementById('password-confirmar').value = '';
+                return;
+            }
+
+            // Cambiar contraseña
+            usuarios[usuarioActual] = passwordNueva;
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+            // Limpiar campos
+            document.getElementById('password-actual').value = '';
+            document.getElementById('password-nueva').value = '';
+            document.getElementById('password-confirmar').value = '';
+
+            // Mostrar confirmación
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = '🔑 Contraseña cambiada correctamente';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function calcularEstadisticasPersonales() {
+            if (!usuarioActual) return;
+
+            const hoy = new Date().toISOString().split('T')[0];
+            
+            // Ventas del usuario (asumiendo que todas las ventas son del usuario actual por simplicidad)
+            const ventasHoy = ventas.filter(venta => {
+                const fechaVenta = new Date(venta.fecha).toISOString().split('T')[0];
+                return fechaVenta === hoy;
+            }).length;
+
+            const ventasTotal = ventas.length;
+            const recaudadoTotal = ventas.reduce((sum, v) => sum + v.total, 0);
+
+            // Días activo (desde la fecha de creación del perfil)
+            const perfil = perfiles[usuarioActual];
+            let diasActivo = 0;
+            if (perfil && perfil.fechaCreacion) {
+                const fechaCreacion = new Date(perfil.fechaCreacion);
+                const hoyDate = new Date();
+                diasActivo = Math.floor((hoyDate - fechaCreacion) / (1000 * 60 * 60 * 24)) + 1;
+            }
+
+            // Actualizar UI
+            document.getElementById('mis-ventas-hoy').textContent = ventasHoy;
+            document.getElementById('mis-ventas-total').textContent = ventasTotal;
+            document.getElementById('mi-recaudado').textContent = `Q${recaudadoTotal}`;
+            document.getElementById('dias-activo').textContent = diasActivo;
+        }
+
+        // La aplicación se inicializa después del login
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97486ebad37aa539',t:'MTc1NjA5NzA0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
